@@ -320,19 +320,18 @@ pub async fn agent_executable(db: &Db, kind: AgentKind) -> Result<String> {
         .map(|agent| agent.exec.trim())
         .filter(|exec| !exec.is_empty());
     let candidate = configured.unwrap_or_else(|| agent_binary(kind));
-    if Path::new(candidate).is_absolute() {
-        let resolved = std::fs::canonicalize(candidate).map_err(|_| {
-            anyhow::anyhow!("{} executable {candidate:?} was not found", kind.as_str())
-        })?;
-        if !is_executable_file(&resolved) {
-            anyhow::bail!(
-                "{} executable {candidate:?} is not executable",
-                kind.as_str()
-            );
+    let name = if Path::new(candidate).is_absolute() {
+        if is_executable_file(Path::new(candidate)) {
+            return Ok(std::fs::canonicalize(candidate)?
+                .to_string_lossy()
+                .into_owned());
         }
-        return Ok(resolved.to_string_lossy().into_owned());
-    }
-    discover_binary(candidate)
+        // Match discovery's stale-override fallback after an installer moves a CLI.
+        agent_binary(kind)
+    } else {
+        candidate
+    };
+    discover_binary(name)
         .ok_or_else(|| anyhow::anyhow!("{} executable {candidate:?} was not found", kind.as_str()))
 }
 
@@ -434,9 +433,9 @@ fn plan_label(org_type: &str) -> String {
 
 /// Process-wide cache of resolved binary paths. Each lookup spawns a login shell
 /// (tens of ms); the agent settings cards re-resolve on every render, so hits are
-/// memoised for the app's lifetime — a binary's location doesn't move while the
-/// app is running. Only *hits* are cached: a binary installed mid-session would
-/// otherwise stay "not detected" until restart, so misses are re-probed.
+/// memoised while the path remains executable. Only *hits* are cached: a binary
+/// installed mid-session would otherwise stay "not detected" until restart, so
+/// misses are re-probed.
 static BINARY_CACHE: std::sync::LazyLock<
     std::sync::Mutex<std::collections::HashMap<String, String>>,
 > = std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::HashMap::new()));
@@ -540,13 +539,19 @@ pub fn discover_binary(name: &str) -> Option<String> {
     if let Some(path) = binary_override(name) {
         return Some(path);
     }
-    if let Some(hit) = BINARY_CACHE
+    let cached = BINARY_CACHE
         .lock()
         .unwrap_or_else(|e| e.into_inner())
         .get(name)
-        .cloned()
-    {
-        return Some(hit);
+        .cloned();
+    if let Some(hit) = cached {
+        if is_executable_file(Path::new(&hit)) {
+            return Some(hit);
+        }
+        BINARY_CACHE
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(name);
     }
     let resolved = resolve_binary(name);
     if let Some(path) = &resolved {
@@ -857,7 +862,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn an_explicit_binary_path_outranks_an_agent_exec() {
+    async fn binary_paths_honor_precedence_and_recover_removed_installs() {
         let db = test_db().await;
         let mut settings = config::default_settings();
         // A bare command name is what discovery would look for anyway, so it must
@@ -907,6 +912,40 @@ mod tests {
                 .unwrap()
                 .to_string_lossy()
         );
+
+        // A removed install must fall back just as the settings card and helpers
+        // do. Seed discovery explicitly so this never depends on the test's PATH.
+        let dir = std::env::temp_dir().join(format!("santree-moved-cli-{}", Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let moved = dir.join("claude");
+        std::os::unix::fs::symlink("/usr/bin/true", &moved).unwrap();
+        settings.agents[0].exec = moved.to_string_lossy().into_owned();
+        set_settings(&db, &settings).await.unwrap();
+        std::fs::remove_file(&moved).unwrap();
+        BINARY_CACHE
+            .lock()
+            .unwrap()
+            .insert("claude".into(), "/bin/echo".into());
+        assert_eq!(
+            agent_executable(&db, AgentKind::Claude).await.unwrap(),
+            std::fs::canonicalize("/bin/echo")
+                .unwrap()
+                .to_string_lossy()
+        );
+
+        // A cache hit can also name a removed install. Use a unique name so the
+        // host's installed CLIs cannot supply a replacement.
+        let name = format!("santree-cli-{}", Uuid::new_v4());
+        BINARY_CACHE
+            .lock()
+            .unwrap()
+            .insert(name.clone(), moved.to_string_lossy().into_owned());
+        assert!(discover_binary(&name).is_none());
+        assert!(!BINARY_CACHE.lock().unwrap().contains_key(&name));
+        std::fs::remove_dir_all(&dir).unwrap();
+        set_settings(&db, &config::default_settings())
+            .await
+            .unwrap();
     }
 
     /// A real (temp-file-backed) SQLite pool, isolated per test — same pattern

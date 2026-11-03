@@ -7,6 +7,10 @@ markdown, because the app renders them as text. A stable tag fails the
 release guard without an entry here; a beta without one falls back to a
 commit-compare link.
 
+## 0.1.19-beta.11 — 2026-11-03
+
+- Fixed new Claude Code tabs failing to open after the CLI was moved or reinstalled. santree now finds the current executable when a saved or cached path no longer exists.
+
 ## 0.1.19-beta.10 — 2026-10-30
 
 - A visual refresh across the whole app. santree now uses the Mac's own system font, with a monospace face kept for code, paths, branches and commands only.
