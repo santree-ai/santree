@@ -14,10 +14,7 @@ const DOWNLOAD_URL =
 
 export function DownloadButton({ size = "lg" }: { size?: "lg" | "sm" }) {
   return (
-    <a
-      href={DOWNLOAD_URL}
-      className={`btn btn-primary ${size === "lg" ? "h-11 px-5" : "h-9 px-4 text-[13px]"}`}
-    >
+    <a href={DOWNLOAD_URL} className={`btn btn-primary ${size === "lg" ? "btn-lg" : "btn-sm"}`}>
       {/* Nudged up: the Apple glyph's visual center sits below its box's. */}
       <AppleLogo size={size === "lg" ? 15 : 13} className="-mt-px" />
       {size === "lg" ? "Download for macOS" : "Download"}

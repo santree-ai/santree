@@ -1,129 +1,67 @@
 import type { ReactNode } from "react";
 import { DownloadButton } from "~/components/download-button";
-import { GitHubLogo } from "~/components/icons";
+import { Tree } from "~/components/tree/tree";
 
-const REPO = "https://github.com/santree-ai/santree";
-
-/** What santree touches. Each line is checked against the app: COMPLIANCE.md
- * for the agent credential rules, `claude_usage.rs` for the one documented read.
- * No provider is named: /docs#supported is the one place that lists them. */
-const FACTS = [
-  {
-    term: "Prompts",
-    body: "Every workflow's prompt is a template you can read and edit in Settings, per repo or for yourself. Commit one to .santree/prompts and the whole team gets it on the next pull.",
-  },
-  {
-    term: "Your code",
-    body: "Worktrees, terminals and diffs live on your disk. There is no santree account and no santree server.",
-  },
-  {
-    term: "Agent logins",
-    body: "santree never stores or proxies an agent's login. The one exception is a single read for the usage meter, sent only to that vendor's own API.",
-  },
-  {
-    term: "Tokens",
-    body: "Tracker tokens sit in the OS keychain. Code host access is borrowed from the command line tool you are already signed into.",
-  },
-  {
-    term: "Publishing",
-    body: "An AI review's draft comments stay on your machine until you publish them. Nothing an agent writes reaches your code host without your click.",
-  },
-];
-
-export function LocalFirst() {
-  return (
-    <section id="local" className="sec">
-      <div className="sec-in">
-        <div>
-          <p className="t-label">Privacy</p>
-          <h2 className="font-display t-title mt-4 max-w-[14ch]">
-            Your repo never leaves your machine.
-          </h2>
-        </div>
-        <dl className="rows">
-          {FACTS.map((f) => (
-            <div key={f.term}>
-              <dt>{f.term}</dt>
-              <dd className="t-body">{f.body}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
-  );
-}
-
+/** Each answer is checked against the app: COMPLIANCE.md for agent logins,
+ * claude_usage.rs for the usage read. What is supported is also listed in
+ * works-with.tsx and /docs#supported: change the three together. */
 const QUESTIONS: { q: string; a: ReactNode }[] = [
   {
-    q: "Do I still write prompts?",
-    a: "Not to start the work. Run, Investigate and Start work each write the agent's opening prompt from the ticket or the review. You can type into any agent's terminal while it runs, and change any template in Settings.",
-  },
-  {
     q: "What does it cost?",
-    a: "Nothing. santree is free and MIT licensed, with no account to create. Your agents run on your own agent account, the same as they do in a terminal.",
+    a: "Nothing. santree is free, MIT licensed and has no account to create. The agents run on the plan you already pay for.",
   },
   {
-    q: "Which platforms does it run on?",
-    a: "macOS, kept up to date on the stable or beta channel. Linux and Windows aren't supported.",
-  },
-  {
-    q: "Which trackers and agents work with it?",
+    q: "Which agents and trackers work with it?",
     a: (
       <>
-        santree runs the real agent CLIs, unmodified, in a real terminal, and reads tickets from
-        your tracker and pull requests from your code host. Settings picks an agent and model per
-        workflow. The{" "}
-        <a className="faq-link" href="/docs#supported">
-          docs
-        </a>{" "}
-        keep the current list of supported trackers, code hosts and agents.
+        Claude Code and Codex. Tickets come from Linear, Jira or TickTick, and pull requests go to
+        GitHub. The docs keep the{" "}
+        <a className="link" href="/docs#supported">
+          full list
+        </a>
+        . You can also skip the tracker and start agents on any git repo.
       </>
     ),
   },
   {
-    q: "Do I need a ticket tracker?",
-    a: "No. Without one, Trees still works on any git repo, and Reviews needs only the command line tool for your code host.",
+    q: "Where does my code go?",
+    a: "santree keeps it on your disk and has no cloud service. Your agents talk to their own vendor, exactly as they do in a terminal.",
+  },
+  {
+    q: "What about my logins?",
+    a: "santree runs the real agent command line tools, and never stores or proxies their logins. Tracker tokens sit in the macOS keychain.",
+  },
+  {
+    q: "Can I change the prompts?",
+    a: "Yes. Every prompt is a template you can edit in Settings, or commit to the repo so your whole team gets it.",
   },
 ];
 
-/** The questions people ask before downloading, all open, so every answer is in the prerendered HTML. */
 export function Questions() {
   return (
-    <section id="faq" className="sec scroll-mt-14">
-      <div className="sec-in">
-        <div>
-          <p className="t-label">Questions</p>
-          <h2 className="font-display t-title mt-4 max-w-[14ch]">Before you download.</h2>
-        </div>
-        <div className="rows">
-          {QUESTIONS.map((item) => (
-            <div key={item.q}>
-              <h3>{item.q}</h3>
-              <p className="t-body">{item.a}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+    <section id="faq" className="wrap sec split">
+      <h2 className="title">Before you download</h2>
+      <dl className="faq">
+        {QUESTIONS.map((item) => (
+          <div key={item.q}>
+            <dt>{item.q}</dt>
+            <dd>{item.a}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
 
 export function Closing() {
   return (
-    <section id="download" className="sec scroll-mt-14">
-      <div className="closing-in">
-        <div>
-          <h2 className="closing-title font-display">All branches merge eventually.</h2>
-          <p className="t-body mt-4 max-w-md">Point santree at a repo and run your first ticket.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <DownloadButton size="lg" />
-          <a href={REPO} className="btn btn-ghost h-11 px-5">
-            <GitHubLogo size={15} />
-            Source
-          </a>
-        </div>
-      </div>
+    <section id="download" className="closing">
+      <Tree className="closing-tree" />
+      <h2 className="display">
+        All branches merge <br />
+        eventually.
+      </h2>
+      <DownloadButton />
     </section>
   );
 }

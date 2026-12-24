@@ -51,8 +51,8 @@ The area beside it is whatever you picked.
   with their SLA, and a snoozed group. Open one and it gets a workspace: the
   ticket, an **Investigate** agent digging through the project's main
   checkout, and a shell. With Jira, the queue is a query you set per project.
-- **Tickets** is your Linear or Jira queue as a list grouped by project and
-  milestone, or as a dependency graph. Every row says whether it is ready or
+- **Tickets** is your Linear, Jira or TickTick queue as a list grouped by
+  project and milestone, or as a dependency graph. Every row says whether it is ready or
   what blocks it. **Run** starts a ticket in a new worktree; the launch queue
   starts several at once, each with its own agent.
 - **Trees** is where you spend your time. One worktree per task, and a tab per
@@ -104,9 +104,10 @@ You'll also want:
   credentials.
 - **[GitHub CLI](https://cli.github.com)** (`gh`), signed in. Optional; it
   powers Reviews, the PR panes and the checks.
-- A **[Linear](https://linear.app)** workspace or a
-  **[Jira Cloud](https://www.atlassian.com/software/jira)** site. Optional; it
-  powers Tickets and Triage, and each project picks which one it reads.
+- A **[Linear](https://linear.app)** workspace, a
+  **[Jira Cloud](https://www.atlassian.com/software/jira)** site or a
+  **[TickTick](https://ticktick.com)** account. Optional; it powers Tickets, and
+  Triage for Linear and Jira. Each project picks which one it reads.
 
 ## Building from source
 

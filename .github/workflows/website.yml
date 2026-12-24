@@ -66,19 +66,18 @@ jobs:
           test -f dist/client/index.html
           test -f dist/client/docs/index.html
           grep -q "The ticket is the prompt" dist/client/index.html
-          # The scroll's stations, their captures and the ticket's rendered prompt must be prerendered
-          grep -q "screens/queue.webp" dist/client/index.html
-          grep -q "Review comes back as the next prompt" dist/client/index.html
-          grep -q "Migrate quack events to the pond_v2 schema" dist/client/index.html
-          # The landing names no tracker, code host or agent: the copy must stay true as support changes.
-          # The one place that lists them is the docs page.
-          if grep -qaiE "\b(linear|jira|claude|codex)\b" dist/client/index.html; then
-            echo "the landing names a provider"; exit 1
-          fi
-          # The sections after the scroll
-          grep -q "All branches merge eventually" dist/client/index.html
+          # The page must read in full without a script: the four steps and the opening prompt
+          grep -q "Additional context from the user" dist/client/index.html
+          grep -q "Failing checks and comments become the next prompt" dist/client/index.html
+          # What santree supports is listed on both pages
+          for tool in "Claude Code" Codex GitHub Linear Jira TickTick; do
+            grep -q "$tool" dist/client/index.html
+            grep -q "$tool" dist/client/docs/index.html
+          done
+          # The sections after the demo
+          grep -q "All branches merge" dist/client/index.html
           grep -q "never stores or proxies" dist/client/index.html
-          grep -q "Do I still write prompts" dist/client/index.html
+          grep -q "Where does my code go" dist/client/index.html
           # The docs page: section rail + a section body must be in the static HTML
           grep -q "Connect your tools" dist/client/docs/index.html
           grep -q "Keyboard shortcuts" dist/client/docs/index.html

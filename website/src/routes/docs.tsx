@@ -40,7 +40,7 @@ const SECTIONS = [
 
 function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex min-w-[1.4em] items-center justify-center rounded-[5px] border border-line-2 bg-white/4 px-1.5 py-px font-mono text-[11px] text-fg/90">
+    <kbd className="inline-flex min-w-[1.4em] items-center justify-center rounded-[5px] border border-line-2 bg-wash px-1.5 py-px font-mono text-[11px] text-fg/90">
       {children}
     </kbd>
   );
@@ -76,7 +76,7 @@ function H3({ children }: { children: ReactNode }) {
 
 function Code({ children }: { children: ReactNode }) {
   return (
-    <code className="rounded-[5px] border border-hairline bg-white/4 px-1.5 py-px font-mono text-[12.5px] text-fg/90">
+    <code className="rounded-[5px] border border-hairline bg-wash px-1.5 py-px font-mono text-[12.5px] text-fg/90">
       {children}
     </code>
   );
@@ -120,12 +120,12 @@ const SHORTCUTS: { group: string; rows: { label: string; keys: string[] }[] }[] 
 
 function DocsPage() {
   return (
-    <main className="mx-auto max-w-5xl px-6 pb-32 pt-32">
+    <main className="mx-auto max-w-5xl px-6 pb-32 pt-16">
       <div className="lg:grid lg:grid-cols-[190px_1fr] lg:gap-14">
         {/* Section rail */}
         <aside className="mb-10 lg:mb-0">
           <div className="lg:sticky lg:top-24">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-2">Docs</p>
+            <p className="text-[13px] font-semibold text-fg">Docs</p>
             <nav aria-label="Docs sections" className="mt-4">
               <ul className="flex flex-wrap gap-x-4 gap-y-1.5 lg:flex-col lg:gap-y-2">
                 {SECTIONS.map((s) => (
@@ -205,8 +205,9 @@ function DocsPage() {
                 panes and the checks.
               </li>
               <li>
-                A <B>Linear</B> workspace or a <B>Jira Cloud</B> site. Optional; it powers Tickets
-                and Triage, and each project picks which one it reads.
+                A <B>Linear</B> workspace, a <B>Jira Cloud</B> site or a <B>TickTick</B> account.
+                Optional; it powers Tickets, and Triage for Linear and Jira. Each project picks
+                which one it reads.
               </li>
             </ul>
             <p>
@@ -216,13 +217,11 @@ function DocsPage() {
           </Section>
 
           <Section id="supported" title="Supported">
-            <p>
-              The current list. Everything else on this site speaks of trackers, code hosts and
-              agents in general, so this is the one place that names them.
-            </p>
+            <p>What santree works with today.</p>
             <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-muted-4">
               <li>
-                <B>Ticket trackers:</B> Linear and Jira Cloud, chosen per project.
+                <B>Ticket trackers:</B> Linear, Jira Cloud and TickTick, chosen per project.
+                TickTick has no triage.
               </li>
               <li>
                 <B>Code hosts:</B> GitHub, through the <Code>gh</Code> CLI or a personal access
@@ -235,11 +234,11 @@ function DocsPage() {
           </Section>
 
           <Section id="connect" title="Connect your tools">
-            <H3>Linear</H3>
+            <H3>Ticket trackers</H3>
             <p>
-              <B>Settings → General → Linear → Connect.</B> You authorize in the browser; the token
-              is stored in the OS keychain, never in plaintext. If you belong to several workspaces,
-              each project picks which one it reads from.
+              Open <B>Linear</B>, <B>Jira</B> or <B>TickTick</B> in Settings and connect it. You
+              authorize in the browser; the token is stored in the OS keychain, never in plaintext.
+              With several connected, each project picks which one it reads from.
             </p>
             <H3>GitHub</H3>
             <p>

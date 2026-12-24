@@ -910,15 +910,19 @@ version.
 - **A11y baseline:** new interactive elements need keyboard focus + an accessible
   name; never `outline:none` without a `:focus-visible` ring.
 
-## Website: claims ahead of the code
+## Website: the landing
 
-The landing's Steer station (`website/src/components/tree/agent-layer.ts`)
-presents three things as shipped: a live progress checklist, questions as
-native popups, and plans rendered readably, all because santree starts the
-agent and can add what an agent is never asked for. **As of 2026-10-07 none of
-them exists in the app** (checked on every branch; the card on the page is a
-redraw in the app's palette, not a capture). It is marketing ahead of code, by
-the operator's decision. Before a release, verify each claim against the app,
-or revert the page by setting `AGENT_LAYER_SHIPPED = false` in that one file.
-What the code does back is the session-state dot ("needs you"), from the hooks
-santree layers onto every agent launch (`src-tauri/src/hooks.rs`).
+`website/` is one short page: a headline, a live santree window that plays one
+ticket's life in four steps, one demo of what is unique (the ticket becomes the
+prompt), five questions, download.
+
+- **The window is a redraw, not a capture** (`components/window`: `story.ts` is
+  the script, `window.tsx` draws a frame of it), in this app's own tokens.
+  **Every step it shows must be one the app has.** Its prompt is `issue.njk`
+  inside `work.njk`, shortened. When those views change, change the window.
+- What santree supports is named in three places that change together:
+  `components/works-with.tsx` (the hero's row), the "Which agents" question and
+  `/docs#supported`. Only what the stable download has goes in. The window itself stays generic.
+- The tree (`components/tree`) is a 2D canvas, drawn only while on screen; keep it
+  free of a 3D library. Under reduced motion it stands still, nothing autoplays,
+  and the steps still switch the window.

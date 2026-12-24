@@ -8,15 +8,9 @@ import { Nav } from "~/components/nav";
 import stylesCss from "../styles.css?url";
 
 const SITE_URL = "https://santree.toscanini.me";
-const TITLE = "santree: the ticket is the prompt";
+const TITLE = "santree: run a ticket, get a pull request";
 const DESCRIPTION =
-  "A desktop app that starts coding agents from your tickets. santree writes each agent's prompt from the ticket, runs it in a worktree of its own, and turns review comments into the next prompt.";
-
-// Picks the landing's layout before first paint (components/tree/stage.tsx):
-// `pin` scrolls the camera through the tree on wide screens; without it the
-// stations are cards in the page's flow. Decided here, not after hydration,
-// so the prerendered page never reflows from one into the other.
-const LAYOUT = `try{var d=document.documentElement;if(matchMedia("(min-width: 1000px) and (min-height: 560px)").matches&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("pin")}catch(e){}`;
+  "A Mac app that hands your tickets to coding agents. Each agent works in its own copy of the repo, stops when it needs you, and ends in a pull request.";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -25,7 +19,7 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: TITLE },
       { name: "description", content: DESCRIPTION },
-      { name: "theme-color", content: "#060708" },
+      { name: "theme-color", content: "#08090b" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "santree" },
       { property: "og:title", content: TITLE },
@@ -44,20 +38,17 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "canonical", href: SITE_URL },
     ],
-    scripts: [{ children: LAYOUT }],
   }),
   shellComponent: RootDocument,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    // The layout script adds a class before hydration.
-    <html lang="en" className="bg-app" suppressHydrationWarning>
+    <html lang="en" className="bg-app">
       <head>
         <HeadContent />
       </head>
       <body className="bg-app text-fg antialiased">
-        <div className="grain" aria-hidden />
         <Nav />
         {children}
         <Footer />
