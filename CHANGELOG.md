@@ -7,6 +7,23 @@ markdown, because the app renders them as text. A stable tag fails the
 release guard without an entry here; a beta without one falls back to a
 commit-compare link.
 
+## 0.1.19 — 2026-12-24
+
+- Before you update: this is the last update that ends running agents, because they still live inside the old app. Finish or pause them before restarting.
+- Agents and terminals now outlive the app. Quitting, a crash or an update no longer ends a running agent, a shell or a setup script. Reopen santree and every tab picks up where it was. A tab whose process is gone offers Resume, and Settings, Terminal shows the background server that runs them.
+- Open web pages inside santree. The "+" menu opens a Web tab beside your agents and terminals, links you click in a terminal open there too, and Settings, Web can bring your sign-ins over from another browser on this Mac. Web tabs need macOS 14 or later, and aren't available for Daedalus projects yet.
+- Use several Claude Code and Codex accounts. Add them in Settings, Agents, switch from the status bar with each account's usage in view, and right-click an agent tab to continue its conversation on another account.
+- TickTick is now a ticket tracker, next to Linear and Jira. A project can read all your lists or only the ones you pick. TickTick has no triage, so Triage keeps reading a Linear or Jira project.
+- Each project is linked to its own tracker, and the Tickets page lists them all together. A project with no tracker linked shows no tickets, instead of quietly using Linear. Projects you already had keep the one they were reading.
+- New and experimental: read a Claude tab as a conversation, send messages and answer its permission prompts from there. Turn it on in Settings, Experimental.
+- Daedalus and the English tutor moved to Settings, Experimental and are switched off after this update. If you use either, turn it back on there.
+- A visual refresh across the whole app: the Mac's own system font, one set of sizes and corners, and santree's emerald for the things you act on.
+- Remove a project from santree without touching its files, from its right-click menu or its settings.
+- Generate in the commit box writes the message from everything the commit will include, and says why when it can't.
+- Settings is grouped by what each item is for, and sessions in Settings, Terminal are listed by project and worktree.
+- In the Reviews list, a filled dot marks a pull request nobody has reviewed yet and a ring one a colleague already has. Several can be checked out at once.
+- Fixed new Claude Code tabs failing to open after the CLI was moved or reinstalled, tabs failing to reopen an agent Claude had moved to its own background, and clicking another project's agent saying it was still running in another tab.
+
 ## 0.1.19-beta.11 — 2026-11-03
 
 - Fixed new Claude Code tabs failing to open after the CLI was moved or reinstalled. santree now finds the current executable when a saved or cached path no longer exists.
